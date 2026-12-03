@@ -50,13 +50,16 @@ function FavouritesPage() {
   );
 }
 
-// One vendor's favourite items. Menus are a subcollection now (not inside
-// the vendor any more), so each group reads its own vendor's menu.
+// One vendor's favourite items. Menus are a subcollection now (not inside the vendor any more), so each group reads its own vendor's menu.
 function FavouriteGroup({ vendor, favouriteIds }) {
   const { menu } = useVendor(vendor.id);
   const items = menu
     .filter((item) => favouriteIds.includes(item.id))
-    .map((item) => ({ ...item, vendorName: vendor.name }));
+    .map((item) => ({
+      ...item,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null,
+    }));
 
   if (items.length === 0) return null; // nothing saved from this vendor
 

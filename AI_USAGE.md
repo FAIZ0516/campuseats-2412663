@@ -48,3 +48,10 @@ NONE
 - What I asked for: Help to understand Lab 6 and to move CampusEats from vendors.json and localStorage to Firestore, including my favourites feature for Week 6.
 - What I kept, changed or rejected, and why: I created the Firestore database and seeded my shop. I followed the lab's code and finished the five TODOs.I tested it by changing an order status in the console, changing the pickup time and cancelling an order.
 - One thing the AI got wrong and how I fixed it: The favourites error message was first inside MenuList, so on the Favourites page it would show many times. I moved it to the pages so it only shows once.
+
+## Week 7
+
+- Tool(s): Claude
+- What I asked for: Help to understand Lab 7 and explain how to add roles, the vendor dashboard, admin approval and security rules to CampusEats and my favourites feature.
+- What I kept, changed or rejected, and why: I followed the lab's code and finished TODO 1 to 6. I made myself admin, re-seeded the shops and gave my shop to a second account in the console myself. I published the rules and tested them in the Rules Playground.
+- One thing the AI got wrong and how I fixed it: When a new account registered, it sometimes got an empty name in users/{uid}, because the profile was created twice at the same time. It was changed so an empty name can never replace the real one.

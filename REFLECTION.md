@@ -31,3 +31,22 @@ Orders is a top-level collection because orders get read from more than one side
 3. Your personal feature: which Firestore path and fields hold its data, and which line of your code reads it? Paste that line.
 
 My feature is Favourite items. The data lives in the favourites collection, with one document per student at favourites/{uid}. That document has a single field, itemIds, which is an array of menu item IDs such as "2412663-faiz-01". When I tap the star, addFavourite calls setDoc with { merge: true } and arrayUnion(itemId), so the document gets created the first time and the same ID can never be added twice. Removing a star works the same way, but with arrayRemove. The list is read live using onSnapshot on doc(db, "favourites", uid) in services/favourites.js, so the stars stay the same on every browser and any change made in the console shows up straight away. This is the line that reads it = (snap) => onData(snap.exists() ? (snap.data().itemIds ?? []) : []),
+
+# Week 7 reflection
+
+1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed and which condition stops everyone else.
+
+match /menu/{itemId} {
+allow read: if true;
+allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+}
+
+This rule is inside match /vendors/{vendorId}, so it covers every menu item of every shop. The read line says anyone can read a menu, even a guest because menus are public. The write line covers adding, changing and deleting an item. It allows the admin, or a signed-in user whose uid is the same as the shop's ownerUid, which vendorOwner() gets from the vendor document. A student fails both parts, they are not admin and their uid is not the ownerUid of that shop. A vendor of another shop also fails because vendorOwner(vendorId) gives the owner of this shop, not theirs.
+
+2. For users, vendors, menu and orders: who can read and who can write each one, according to your rules?
+
+A user's profile can be read by that user and the admin. Users can create their own profile only as a student and can change it only without changing the role and only the admin can change roles. Approved shops can be read by everyone and a shop that is not approved can only be read by its owner and the admin. A student can create a shop only with approved false and themself as the owner and the owner can update it but cannot change approved or ownerUid. Menus can be read by everyone and written only by the shop owner or the admin. An order can be read by the student who placed it, the owner of the shop and the admin. The student creates it as Received and can change only the pickup time or delete it while it is still Received and the shop owner can change only its status.
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+Hiding a button only changes what the page shows. All the app's code and the Firebase config are in the student's browser, so anyone can press F12 and run updateDoc on a menu item with their own login, without using any button. RoleRoute and the role links only keep the screens tidy. What actually stops it is firestore.rules, which Google checks on the server for every read and write. For a menu item the rule only allows the shop owner or the admin, so the student's request is refused with permission denied before anything changes.

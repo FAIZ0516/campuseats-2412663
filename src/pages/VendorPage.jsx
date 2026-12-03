@@ -7,7 +7,7 @@ import { useFavourites } from "../hooks/useFavourites.js";
 import { useAuth } from "../hooks/useAuth.js";
 
 function VendorPage() {
-  const { id } = useParams(); // /vendor/2412663-faiz-cafe -> id = '2412663-faiz-cafe'
+  const { id } = useParams();
   const { vendor, menu, loading, error } = useVendor(id);
   const { favouriteIds, error: favouritesError } = useFavourites();
   const { user } = useAuth();
@@ -31,7 +31,11 @@ function VendorPage() {
   }
 
   // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }));
+  const items = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }));
 
   // guests have no favourites, so the filter only applies when signed in
   const showFavouritesOnly = user && favouritesOnly;
