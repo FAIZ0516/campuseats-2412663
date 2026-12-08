@@ -55,3 +55,10 @@ NONE
 - What I asked for: Help to understand Lab 7 and explain how to add roles, the vendor dashboard, admin approval and security rules to CampusEats and my favourites feature.
 - What I kept, changed or rejected, and why: I followed the lab's code and finished TODO 1 to 6. I made myself admin, re-seeded the shops and gave my shop to a second account in the console myself. I published the rules and tested them in the Rules Playground.
 - One thing the AI got wrong and how I fixed it: When a new account registered, it sometimes got an empty name in users/{uid}, because the profile was created twice at the same time. It was changed so an empty name can never replace the real one.
+
+## Week 8
+
+- Tool(s): Claude
+- What I asked for: Help to understand Lab 8: memo, useCallback, useMemo and React.lazy, setting up Vitest and tests for CampusEats, the Week 8 step of my favourites feature and step-by-step help to deploy to Firebase Hosting.
+- What I kept, changed or rejected, and why: I followed the lab's code and finished TODO 1 to 3. My MenuItemCard uses useLocation and a Link, so I kept the change to draw it inside a MemoryRouter in the test. I moved my favourites toggle into features.js and tested it. I deployed the site myself and checked it on my phone.
+- One thing the AI got wrong and how I fixed it: The first version only had the lab's three validation tests, and when I changed 07:00 to 09:00 on purpose no test failed, because no test used a time near 7 am. I added a test for 07:00 and 22:00, and now that change makes a test fail.

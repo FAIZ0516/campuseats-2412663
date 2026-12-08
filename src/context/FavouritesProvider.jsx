@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../hooks/useAuth.js";
 import { FavouritesContext } from "./favourites-context.js";
 import {
@@ -6,12 +6,15 @@ import {
   addFavourite,
   removeFavourite,
 } from "../services/favourites.js";
+import { toggleFavouriteId } from "../features.js";
+
+// One shared empty list. A new [] on every render would count as "changed" and break the useCallback and useMemo below.
+const NO_FAVOURITES = [];
 
 function FavouritesProvider({ children }) {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
-  // the ids are kept together with the uid they belong to, so after a log out
-  // or a log in with another account the old list is never shown
+  // the ids are kept together with the uid they belong to, so after a log out or a log in with another account the old list is never shown
   const [saved, setSaved] = useState({ uid: null, itemIds: [] });
   const [error, setError] = useState("");
 
@@ -26,26 +29,36 @@ function FavouritesProvider({ children }) {
   }, [uid]);
 
   const ready = uid !== null && saved.uid === uid;
-  const favouriteIds = ready ? saved.itemIds : [];
+  const favouriteIds = ready ? saved.itemIds : NO_FAVOURITES;
   const loading = uid !== null && !ready && !error;
 
   // A write, so it happens in the click handler. No setSaved here: the
   // onSnapshot listener above brings the new list back by itself.
-  async function toggleFavourite(itemId) {
-    if (!uid) return; // guests can't save favourites
-    setError("");
-    try {
-      if (favouriteIds.includes(itemId)) {
-        await removeFavourite(uid, itemId);
-      } else {
-        await addFavourite(uid, itemId);
+  const toggleFavourite = useCallback(
+    async (itemId) => {
+      if (!uid) return; // guests can't save favourites
+      setError("");
+      // the tested pure function works out the new list...
+      const next = toggleFavouriteId(favouriteIds, itemId);
+      try {
+        // ...and Firestore is only told the change (add or remove one id),
+        // so two phones can never overwrite each other's whole list
+        if (next.includes(itemId)) {
+          await addFavourite(uid, itemId);
+        } else {
+          await removeFavourite(uid, itemId);
+        }
+      } catch (err) {
+        setError(`Could not save your favourite: ${err.message}`);
       }
-    } catch (err) {
-      setError(`Could not save your favourite: ${err.message}`);
-    }
-  }
+    },
+    [uid, favouriteIds],
+  );
 
-  const value = { favouriteIds, loading, error, toggleFavourite };
+  const value = useMemo(
+    () => ({ favouriteIds, loading, error, toggleFavourite }),
+    [favouriteIds, loading, error, toggleFavourite],
+  );
 
   return <FavouritesContext value={value}>{children}</FavouritesContext>;
 }

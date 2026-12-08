@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Link, useLocation } from "react-router";
 
 function MenuItemCard({ item, onAdd, isFavourite, onToggleFavourite }) {
@@ -47,4 +48,4 @@ function MenuItemCard({ item, onAdd, isFavourite, onToggleFavourite }) {
   );
 }
 
-export default MenuItemCard;
+export default memo(MenuItemCard);
